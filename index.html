@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altstadt Loft Gästeassistent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday business demo, shown to holiday-flat hosts on a phone
+   IDEA the guest's digital welcome folder: chat in any language plus the printed QR sign in the flat
+   PICTURE a large phone-style chat on a sandstone field; the QR door sign beside it
+   COLOUR white ground, near-black ink, Nuremberg sandstone red field, deep green for actions
+   TYPE Outfit 800 display + Inter text
+   LAYOUT laptop: title, facts, QR sign left, chat right; phone: title, chat, sign, facts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141315);--ink:light-dark(#1c1a1e,#f2eff4);--soft:light-dark(#5f5a63,#b6b0bb);--sand:light-dark(#f6d2c2,#4a2a22);--sandd:light-dark(#e9a98e,#6d3a2e);--card:light-dark(#ffffff,#201d22);--line:light-dark(#ece6e8,#332e36);--go:light-dark(#0a7d55,#3fd39b);--goink:light-dark(#ffffff,#08281c);--me:light-dark(#1c1a1e,#f2eff4);--meink:light-dark(#ffffff,#141315);--bot:light-dark(#f5f1f0,#2a2629)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.demo{background:var(--ink);color:var(--bg);font-size:13px;padding:8px max(5vw,16px);display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.demo b{font-weight:600}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{font:800 24px/1 Outfit,sans-serif;letter-spacing:-.02em}.logo span{color:var(--go)}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.langs button{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 9px;min-height:34px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto;align-items:start}
+h1{font:800 clamp(34px,4.6vw,52px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+.lead{color:var(--soft);font-size:17px;margin:0 0 24px;max-width:34em}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.fact{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.fact small{display:block;color:var(--soft);font-size:13px}
+.fact b{font:700 17px/1.3 Outfit,sans-serif}
+.sign{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border:2px dashed var(--sandd);border-radius:18px;padding:18px;background:var(--card)}
+.sign canvas{width:132px;height:132px;image-rendering:pixelated;background:#fff;border-radius:8px;padding:6px}
+.sign h2{font:800 22px/1.15 Outfit,sans-serif;margin:0 0 6px}
+.sign p{margin:0;color:var(--soft);font-size:14px}
+.stage{background:var(--sand);border-radius:28px;padding:clamp(16px,3vw,36px);display:grid;place-items:center}
+.phone{width:min(100%,430px);height:min(720px,82svh);min-height:520px;background:var(--card);border-radius:28px;box-shadow:0 14px 40px -18px rgba(70,30,20,.45);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--sandd)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ava{width:42px;height:42px;border-radius:50%;background:var(--sand);display:grid;place-items:center;flex:none}
+.top b{display:block;font:700 16px/1.2 Outfit,sans-serif}
+.top small{color:var(--go);font-size:13px}
+.top small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--go);margin-right:6px}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:6px}
+.me{background:var(--me);color:var(--meink);align-self:flex-end;border-bottom-right-radius:6px}
+.typing{color:var(--soft)}
+.alert{align-self:stretch;border:2px solid #d9482b;border-radius:16px;padding:12px 14px;font-size:14px}
+.alert b{display:block;font:700 15px/1.3 Outfit,sans-serif;color:#d9482b;margin-bottom:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px}
+.chips button{font:500 14px Inter,sans-serif;border:1px solid var(--sandd);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:38px;cursor:pointer}
+.chips button:hover{background:var(--sand)}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+input{flex:1;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:999px;padding:11px 16px;background:var(--bg);color:var(--ink)}
+input:focus{outline:2px solid var(--go);outline-offset:1px}
+.send{border:0;border-radius:999px;background:var(--go);color:var(--goink);font:600 15px Inter,sans-serif;padding:0 18px;min-height:46px;cursor:pointer}
+.send:disabled{opacity:.5;cursor:default}
+.mode{font-size:12px;color:var(--soft);text-align:center;padding:0 12px 10px}
+.pitch{max-width:1340px;margin:0 auto;padding:0 max(5vw,16px) 48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pitch div{border-top:3px solid var(--go);padding-top:12px}
+.pitch b{font:700 17px/1.3 Outfit,sans-serif;display:block;margin-bottom:4px}
+.pitch p{margin:0;color:var(--soft);font-size:15px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.stage{order:2}.side{order:1}.lower{order:3}.pitch{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.phone{height:76svh}.stage{border-radius:20px;padding:10px}.sign{grid-template-columns:minmax(0,1fr);justify-items:start}.langs{display:none}}
+</style>
+
+<div class="demo"><span><b>Demo:</b> So könnte der Gäste-Assistent für Ihre Ferienwohnung aussehen.</span><span>Wohnung, Adresse und Zugangsdaten sind erfunden.</span></div>
+<header><div class="logo">Altstadt Loft<span>.</span></div><div class="langs" id="langs" aria-label="Sprache"></div></header>
+
+<main class="main">
+  <div class="side">
+    <h1 id="h1">Willkommen in Nürnberg! Fragen Sie einfach.</h1>
+    <p class="lead" id="lead">WLAN, Check-in, Parken oder ein Tipp fürs Abendessen: Der Assistent antwortet sofort, rund um die Uhr und in Ihrer Sprache.</p>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="stage">
+    <div class="phone" aria-label="Chat mit dem Gäste-Assistenten">
+      <div class="top"><div class="ava"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Gäste-Assistent</b><small>online</small></div></div>
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form id="f"><input id="q" autocomplete="off" placeholder="Frage in jeder Sprache …" aria-label="Nachricht"><button class="send" id="send">Senden</button></form>
+      <div class="mode" id="mode"></div>
+    </div>
+  </div>
+  <div class="lower side">
+    <div class="sign"><canvas id="qr" width="33" height="33" aria-label="QR-Code zum Assistenten"></canvas><div><h2>Fragen? Scan me!</h2><p>Dieses Schild hängt in der Wohnung. Gäste scannen den Code und landen direkt im Assistenten. Der Code führt zu dieser Demo.</p></div></div>
+  </div>
+</main>
+
+<section class="pitch">
+  <div><b>Weniger Nachrichten</b><p>Routine-Fragen zu WLAN, Check-in und Müll beantwortet der Assistent, auch um Mitternacht.</p></div>
+  <div><b>Jede Sprache</b><p>Gäste aus Spanien, Polen oder den USA fragen in ihrer Sprache und bekommen sofort Antwort.</p></div>
+  <div><b>Sie bleiben informiert</b><p>Bei Problemen wie Heizung oder Schlüssel nennt er Ihre Nummer und markiert den Fall als dringend.</p></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const FLAT={name:"Altstadt Loft",addr:"Musterstraße 7, 90403 Nürnberg",host:"Anna",tel:"0911 000 000",
+  checkin:"15–22 Uhr, Schlüsselbox neben der Haustür (Code steht in Ihrer Buchungsnachricht)",checkout:"bis 10 Uhr, Schlüssel zurück in die Box",
+  wifi:"Netz „AltstadtLoft-Gast“, Passwort „Nuernberg2026“",
+  park:"Kein eigener Parkplatz. Parkhaus am Ring, 5 Gehminuten, ca. 18 € pro Tag. Straßenparken nur mit Anwohnerausweis.",
+  trash:"Restmüll: schwarze Tonne im Hof. Papier: blaue Tonne. Plastik/Verpackung: gelber Sack unter der Spüle. Glas: Container an der Ecke (nicht nach 20 Uhr).",
+  rules:"Nichtraucher-Wohnung, keine Partys, Ruhezeit 22–7 Uhr, Haustiere nach Absprache.",
+  tips:"Hauptmarkt 5 Min. zu Fuß (im Advent mit Christkindlesmarkt), Kaiserburg 10 Min., fränkische Bratwurst-Küchen rund um den Hauptmarkt, Bäcker 2 Min. um die Ecke (ab 6:30 Uhr), Supermarkt 4 Min., U-Bahn U1 Lorenzkirche 6 Min.",
+  emergency:"Gastgeberin Anna: 0911 000 000 (8–22 Uhr). Notruf: 112. Bei Schlüsselproblemen nachts trotzdem Anna anrufen."};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FACTS=[["Check-in","15–22 Uhr"],["Check-out","bis 10 Uhr"],["WLAN","AltstadtLoft-Gast"],["Notfall","0911 000 000"]];
+$("facts").innerHTML=FACTS.map(([a,b])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join("");
+
+const L={de:{h1:"Willkommen in Nürnberg! Fragen Sie einfach.",lead:"WLAN, Check-in, Parken oder ein Tipp fürs Abendessen: Der Assistent antwortet sofort, rund um die Uhr und in Ihrer Sprache.",hi:"Hallo und willkommen im Altstadt Loft! Ich beantworte alle Fragen zur Wohnung und zu Nürnberg. Was möchten Sie wissen?",chips:["WLAN-Passwort?","Wie funktioniert der Check-in?","Wo kann ich parken?","Restaurant-Tipp?","Die Heizung geht nicht"]},
+ en:{h1:"Welcome to Nuremberg! Just ask.",lead:"Wi-Fi, check-in, parking or a dinner tip: the assistant answers instantly, day and night, in your language.",hi:"Hi and welcome to Altstadt Loft! I can answer any question about the flat and Nuremberg. What would you like to know?",chips:["Wi-Fi password?","How does check-in work?","Where can I park?","Dinner tip?","The heating isn't working"]},
+ es:{h1:"¡Bienvenidos a Núremberg! Pregunte lo que quiera.",lead:"Wifi, check-in, aparcamiento o un consejo para cenar: el asistente responde al momento, día y noche, en su idioma.",hi:"¡Hola y bienvenidos al Altstadt Loft! Respondo cualquier pregunta sobre el piso y Núremberg. ¿Qué necesita?",chips:["¿Contraseña del wifi?","¿Cómo es el check-in?","¿Dónde aparcar?","¿Dónde cenar?","La calefacción no funciona"]},
+ pl:{h1:"Witamy w Norymberdze! Po prostu zapytaj.",lead:"Wi-Fi, zameldowanie, parking czy restauracja: asystent odpowiada od razu, całą dobę, w Twoim języku.",hi:"Cześć i witamy w Altstadt Loft! Odpowiem na każde pytanie o mieszkanie i Norymbergę. W czym mogę pomóc?",chips:["Hasło do Wi-Fi?","Jak działa zameldowanie?","Gdzie zaparkować?","Gdzie zjeść?","Ogrzewanie nie działa"]}};
+let lang="de";
+
+const RULES=`Du bist der freundliche digitale Gäste-Assistent der Ferienwohnung "${FLAT.name}" in Nürnberg.
+Fakten (nur diese verwenden, nichts erfinden):
+Adresse: ${FLAT.addr}. Gastgeberin: ${FLAT.host}.
+Check-in: ${FLAT.checkin}. Check-out: ${FLAT.checkout}.
+WLAN: ${FLAT.wifi}.
+Parken: ${FLAT.park}
+Müll: ${FLAT.trash}
+Hausregeln: ${FLAT.rules}
+Tipps in der Nähe: ${FLAT.tips}
+Notfall: ${FLAT.emergency}
+Regeln: Antworte immer in der Sprache der letzten Gästenachricht, kurz (1–3 Sätze), herzlich, ohne Markdown. Nenne den Code der Schlüsselbox nie, er steht in der Buchungsnachricht. Wenn du etwas nicht weißt, sag, dass du es an die Gastgeberin weitergibst. Erfinde keine Restaurantnamen.
+Bei einem Problem oder Schaden (Heizung, Wasser, Schlüssel, Strom, Lärm, Verletzung): nenne die Notfallnummer und hänge in einer letzten eigenen Zeile genau dies an: ##DRINGEND## <Problem in 3–6 Wörtern auf Deutsch>`;
+
+const turns=[];let sample=null,busy=false;const log=$("log");
+function bubble(cls,text){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d}
+function alertCard(what){const d=document.createElement("div");d.className="alert";const t=document.createElement("b");t.textContent="Dringend: Gastgeberin wird informiert (Demo)";d.append(t);
+  const l=document.createElement("div");l.textContent=what;d.append(l);const n=document.createElement("div");n.style.cssText="margin-top:6px;color:var(--soft)";n.textContent="Im echten Betrieb bekommt die Gastgeberin sofort eine WhatsApp oder SMS.";d.append(n);log.append(d);log.scrollTop=log.scrollHeight}
+function splitAlert(text){const i=text.indexOf("##DRINGEND##");return i<0?[text,null]:[text.slice(0,i).trim(),text.slice(i+12).trim()||"Problem in der Wohnung"]}
+
+// Feste Demo-Antworten (DE/EN)
+function offline(q){const t=q.toLowerCase(),en=/\b(the|where|how|what|is|can|wifi|wi-fi|password|park|dinner|heating|check)\b/.test(t)&&!/[äöüß]/.test(t);
+  const A=(de,e)=>[en?e:de,null];
+  if(/heiz|heating|warm|kalt|cold|wasser|water|strom|power|schlüssel|key|kaputt|broken|calefac|ogrzew/.test(t)){
+    return[en?"Sorry about that! Please call Anna right away on 0911 000 000. In an emergency dial 112. I'm marking this as urgent.":"Das tut mir leid! Bitte rufen Sie Anna direkt unter 0911 000 000 an. Im Notfall wählen Sie 112. Ich markiere das als dringend.",en?"Heizung funktioniert nicht (Gast, EN)":"Heizung funktioniert nicht"]}
+  if(/wlan|wifi|wi-fi|internet|passwor|contraseña|hasło/.test(t))return A("Das WLAN heißt „AltstadtLoft-Gast“, das Passwort ist „Nuernberg2026“.","The Wi-Fi network is “AltstadtLoft-Gast”, password “Nuernberg2026”.");
+  if(/check-?out|abreise|leave/.test(t))return A("Check-out ist bis 10 Uhr. Legen Sie den Schlüssel bitte zurück in die Box neben der Tür.","Check-out is by 10 am. Please put the key back into the box next to the door.");
+  if(/check|ankunft|arriv|schlüsselbox|code|zamel/.test(t))return A("Check-in ist von 15 bis 22 Uhr. Der Schlüssel liegt in der Box neben der Haustür, den Code finden Sie in Ihrer Buchungsnachricht.","Check-in is from 3 to 10 pm. The key is in the lockbox next to the front door; the code is in your booking message.");
+  if(/park|auto|car|aparc/.test(t))return A("Einen eigenen Parkplatz gibt es nicht. Das Parkhaus am Ring ist 5 Minuten entfernt und kostet etwa 18 € pro Tag.","There's no private parking. The Parkhaus am Ring is a 5-minute walk and costs about €18 per day.");
+  if(/müll|abfall|trash|garbage|rubbish|basura/.test(t))return A("Restmüll in die schwarze Tonne im Hof, Papier in die blaue, Verpackungen in den gelben Sack unter der Spüle.","General waste goes in the black bin in the yard, paper in the blue bin, packaging in the yellow bag under the sink.");
+  if(/essen|restaurant|dinner|eat|food|hunger|cenar|zjeść|bäcker|bakery|einkauf|supermar/.test(t))return A("Rund um den Hauptmarkt (5 Minuten) gibt es viele fränkische Bratwurst-Küchen. Ein Bäcker ist 2 Minuten um die Ecke, der Supermarkt 4 Minuten.","Around the Hauptmarkt (5 minutes) you'll find many Franconian sausage restaurants. A bakery is 2 minutes away, a supermarket 4 minutes.");
+  if(/sehen|sight|burg|castle|markt|market|christkind/.test(t))return A("Der Hauptmarkt mit dem Christkindlesmarkt ist 5 Minuten zu Fuß, die Kaiserburg 10 Minuten.","The Hauptmarkt with the Christmas market is a 5-minute walk, the Imperial Castle 10 minutes.");
+  if(/rauch|smok|party|haustier|pet|dog|hund|ruhe|quiet/.test(t))return A("Die Wohnung ist Nichtraucher, Partys sind nicht erlaubt und von 22 bis 7 Uhr ist Ruhezeit. Haustiere nach Absprache mit Anna.","The flat is non-smoking, no parties, quiet hours 10 pm to 7 am. Pets only after agreeing with Anna.");
+  return A("Das gebe ich gern an Gastgeberin Anna weiter. Sie erreichen sie auch unter 0911 000 000.","I'll pass that on to your host Anna. You can also reach her on 0911 000 000.")}
+
+async function ask(q){if(busy||!q.trim())return;busy=true;$("send").disabled=true;bubble("me",q);turns.push({role:"user",content:q});
+  const out=bubble("bot typing","…");let text="",urgent=null;
+  if(sample){try{const res=await sample([{role:"user",content:RULES},...turns.slice(-12)],{modelTier:"quick",cache:false,onText:({text:t})=>{out.classList.remove("typing");out.textContent=splitAlert(t)[0]}});[text,urgent]=splitAlert(res.text)}
+    catch(e){if(e&&["not_granted","sampling_disabled","not_declared","capability_disabled"].includes(e.code)){sample=null;setMode()}[text,urgent]=offline(q)}}
+  else{await new Promise(r=>setTimeout(r,450));[text,urgent]=offline(q)}
+  out.classList.remove("typing");out.textContent=text;turns.push({role:"assistant",content:text});if(urgent)alertCard(urgent);
+  busy=false;$("send").disabled=false;log.scrollTop=log.scrollHeight}
+
+function setMode(){$("mode").textContent=sample?"Antworten mit KI in jeder Sprache, nur aus den Wohnungs-Infos.":"Demo-Version: Antworten auf Deutsch und Englisch. Die Vollversion antwortet in jeder Sprache."}
+function setLang(l){lang=l;const t=L[l];$("h1").textContent=t.h1;$("lead").textContent=t.lead;document.documentElement.lang=l;
+  $("chips").innerHTML="";t.chips.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.onclick=()=>ask(c);$("chips").append(b)});
+  [...$("langs").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===l)));
+  log.innerHTML="";turns.length=0;bubble("bot",t.hi)}
+Object.keys(L).forEach(l=>{const b=document.createElement("button");b.type="button";b.dataset.l=l;b.textContent=l.toUpperCase();b.onclick=()=>setLang(l);$("langs").append(b)});
+$("f").addEventListener("submit",e=>{e.preventDefault();const q=$("q").value;$("q").value="";ask(q)});
+setLang("de");
+// Beispiel: ein Gast hat schon nach dem WLAN gefragt
+bubble("me","WLAN-Passwort?");bubble("bot","Das WLAN heißt „AltstadtLoft-Gast“, das Passwort ist „Nuernberg2026“. Schönen Aufenthalt!");
+setMode();
+
+// QR-Code auf dem Türschild: führt zu dieser Demo
+try{const qr=qrcode(0,"M");qr.addData(location.href.split("#")[0]);qr.make();const n=qr.getModuleCount(),c=$("qr");c.width=c.height=n+4;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,n+4,n+4);g.fillStyle="#000";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))g.fillRect(x+2,y+2,1,1)}catch(e){$("qr").hidden=true}
+
+
+}
+</script>
